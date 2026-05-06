@@ -1,0 +1,65 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Alas {
+  id            String     @id @default(cuid())
+  numAlasFrente Int
+  numAlasCola   Int
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  aeroplanos    Aeroplano[]
+}
+
+model Cubierta {
+  id                  String     @id @default(cuid())
+  cabinaTripulacion   Boolean
+  cabinaVuelo         Boolean
+  sistemaEmergencia   Boolean
+  numTanquesCombustible Int
+  numPuertasSalidas   Int
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+  aeroplanos          Aeroplano[]
+}
+
+model Turbina {
+  id          String   @id @default(cuid())
+  numTurbinas Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Aeroplano {
+  id                 String   @id @default(cuid())
+  nombre             String
+
+  // COMPOSICIÓN (dependen del ciclo de vida del Aeroplano)
+  heliceNumHelices   Int
+  trenNumNeumaticos  Int
+  trenNumAmortiguadores Int
+  trenFijoRetractil  Boolean
+
+  // AGREGACIÓN (entidades compartibles)
+  alasId             String
+  alas               Alas     @relation(fields: [alasId], references: [id], onDelete: Restrict)
+
+  cubiertaId         String
+  cubierta           Cubierta @relation(fields: [cubiertaId], references: [id], onDelete: Restrict)
+
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([alasId])
+  @@index([cubiertaId])
+}
